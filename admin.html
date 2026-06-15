@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel — PK Rooms</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand" href="index.html">
+                <i class="bi bi-house-door-fill"></i> PK Rooms
+            </a>
+            <div class="d-flex align-items-center gap-3 ms-auto">
+                <span class="badge bg-warning text-dark fw-bold">Admin Panel</span>
+                <button class="dark-btn" onclick="toggleDarkMode()" id="darkBtn">
+                    🌙 Dark Mode
+                </button>
+                <a href="index.html" class="btn btn-light btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> User Panel
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container-fluid px-4 py-4">
+
+        <!-- Tab Buttons -->
+        <div class="mb-4">
+            <button class="admin-tab-btn active" id="btn-dashboard" onclick="showTab('dashboard')">
+                <i class="bi bi-speedometer2 me-1"></i> Dashboard
+            </button>
+            <button class="admin-tab-btn" id="btn-rooms" onclick="showTab('rooms')">
+                <i class="bi bi-building me-1"></i> Manage Rooms
+            </button>
+            <button class="admin-tab-btn" id="btn-bookings" onclick="showTab('bookings')">
+                <i class="bi bi-calendar-check me-1"></i> Bookings
+                <span class="badge bg-danger ms-1" id="bookingBadge" style="display:none;"></span>
+            </button>
+        </div>
+
+        <!-- DASHBOARD TAB -->
+        <div id="tab-dashboard">
+            <h2 class="section-title">Dashboard</h2>
+            <p class="section-subtitle">Overview of your room listings and inquiries</p>
+
+            <div class="row mb-4">
+                <div class="col-6 col-md-4 col-lg-2 mb-3">
+                    <div class="stat-box">
+                        <div class="stat-number" id="statTotal">-</div>
+                        <div class="stat-text">Total Rooms</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2 mb-3">
+                    <div class="stat-box">
+                        <div class="stat-number text-success" id="statAvail">-</div>
+                        <div class="stat-text">Available</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2 mb-3">
+                    <div class="stat-box">
+                        <div class="stat-number text-danger" id="statOccupied">-</div>
+                        <div class="stat-text">Occupied</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2 mb-3">
+                    <div class="stat-box">
+                        <div class="stat-number text-warning" id="statBookings">-</div>
+                        <div class="stat-text">Total Bookings</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-lg-2 mb-3">
+                    <div class="stat-box">
+                        <div class="stat-number text-info" id="statAvgRent">-</div>
+                        <div class="stat-text">Avg Rent (PKR)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-6 mb-4">
+                    <div class="inquiry-form-box">
+                        <h4><i class="bi bi-clock-history me-2"></i>Recent Bookings</h4>
+                        <div id="recentBookingsList">
+                            <div class="loading-box">
+                                <div class="spinner-border spinner-border-sm text-primary"></div> Loading...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6 mb-4">
+                    <div class="inquiry-form-box">
+                        <h4><i class="bi bi-plus-circle me-2"></i>Quick Actions</h4>
+                        <p class="text-muted">Go to Manage Rooms tab to add or edit rooms.</p>
+                        <button class="btn btn-primary me-2" onclick="showTab('rooms'); setTimeout(openAddModal, 200)">
+                            <i class="bi bi-plus me-1"></i> Add New Room
+                        </button>
+                        <a href="index.html" class="btn btn-outline-primary">
+                            <i class="bi bi-eye me-1"></i> View User Panel
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ROOMS TAB -->
+        <div id="tab-rooms" style="display:none;">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div>
+                    <h2 class="section-title">Manage Rooms</h2>
+                    <p class="section-subtitle mb-0">Add, edit or delete room listings</p>
+                </div>
+                <button class="btn btn-primary" onclick="openAddModal()">
+                    <i class="bi bi-plus-circle me-1"></i> Add New Room
+                </button>
+            </div>
+
+            <!-- filter for admin rooms -->
+            <div class="filter-area mb-3">
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <input type="text" id="adminSearch" class="form-control" placeholder="Search rooms..." oninput="filterAdminRooms()">
+                    </div>
+                    <div class="col-md-3">
+                        <select id="adminFilterCity" class="form-select" onchange="filterAdminRooms()">
+                            <option value="">All Cities</option>
+                            <option value="Karachi">Karachi</option>
+                            <option value="Lahore">Lahore</option>
+                            <option value="Islamabad">Islamabad</option>
+                            <option value="Rawalpindi">Rawalpindi</option>
+                            <option value="Peshawar">Peshawar</option>
+                            <option value="Quetta">Quetta</option>
+                            <option value="Multan">Multan</option>
+                            <option value="Faisalabad">Faisalabad</option>
+                            <option value="Hyderabad">Hyderabad</option>
+                            <option value="Sialkot">Sialkot</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select id="adminSortRooms" class="form-select" onchange="filterAdminRooms()">
+                            <option value="">Sort By</option>
+                            <option value="rent_asc">Rent Low to High</option>
+                            <option value="rent_desc">Rent High to Low</option>
+                            <option value="date_new">Newest First</option>
+                            <option value="date_old">Oldest First</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div id="adminLoadingMsg" class="loading-box">
+                <div class="spinner-border text-primary"></div>
+                <p class="mt-2">Loading rooms...</p>
+            </div>
+
+            <div id="adminRoomsSection" style="display:none;">
+                <div class="table-responsive">
+                    <table class="table table-bordered admin-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Title</th>
+                                <th>City</th>
+                                <th>Type</th>
+                                <th>Rent (PKR)</th>
+                                <th>Status</th>
+                                <th>Listed On</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminRoomsBody">
+                        </tbody>
+                    </table>
+                </div>
+                <div class="d-flex justify-content-center mt-3">
+                    <ul class="pagination" id="adminPagination"></ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOOKINGS TAB -->
+        <div id="tab-bookings" style="display:none;">
+            <h2 class="section-title">Room Bookings</h2>
+            <p class="section-subtitle">All bookings submitted by users</p>
+            <div id="bookingsContainer">
+                <p class="text-muted">Loading...</p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Add/Edit Room Modal -->
+    <div class="modal fade" id="roomModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalHeading">Add New Room</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="roomForm">
+                        <input type="hidden" id="roomId">
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <label class="form-label">Room Title *</label>
+                                <input type="text" id="fTitle" class="form-control" placeholder="e.g. 2 Bedroom Flat in DHA">
+                                <div class="invalid-feedback">Title is required</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Room Type *</label>
+                                <select id="fType" class="form-select">
+                                    <option value="">Select Type</option>
+                                    <option>Studio</option>
+                                    <option>Single Room</option>
+                                    <option>Shared Room</option>
+                                    <option>1BHK</option>
+                                    <option>2BHK</option>
+                                    <option>3BHK</option>
+                                    <option>Penthouse</option>
+                                </select>
+                                <div class="invalid-feedback">Select room type</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">City *</label>
+                                <select id="fCity" class="form-select">
+                                    <option value="">Select City</option>
+                                    <option>Karachi</option>
+                                    <option>Lahore</option>
+                                    <option>Islamabad</option>
+                                    <option>Rawalpindi</option>
+                                    <option>Peshawar</option>
+                                    <option>Quetta</option>
+                                    <option>Multan</option>
+                                    <option>Faisalabad</option>
+                                    <option>Hyderabad</option>
+                                    <option>Sialkot</option>
+                                </select>
+                                <div class="invalid-feedback">Select a city</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Monthly Rent (PKR) *</label>
+                                <input type="number" id="fRent" class="form-control" placeholder="e.g. 15000" min="1000">
+                                <div class="invalid-feedback">Enter valid rent (minimum 1000)</div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Full Address *</label>
+                                <input type="text" id="fAddress" class="form-control" placeholder="e.g. Block 5, Clifton, Karachi">
+                                <div class="invalid-feedback">Address is required</div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Description *</label>
+                                <textarea id="fDescription" class="form-control" rows="3" placeholder="Describe the room in detail..."></textarea>
+                                <div class="invalid-feedback">Description must be at least 20 characters</div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Facilities <small class="text-muted">(comma separated, e.g. WiFi, AC, Geyser)</small></label>
+                                <input type="text" id="fFacilities" class="form-control" placeholder="WiFi, AC, Geyser, Parking">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Availability Status</label>
+                                <select id="fAvailable" class="form-select">
+                                    <option value="true">Available</option>
+                                    <option value="false">Occupied</option>
+                                </select>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveBtn" onclick="saveRoom()">
+                        Save Room
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirm Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title text-danger"><i class="bi bi-trash me-2"></i>Delete Room</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to delete <strong id="deleteRoomName"></strong>?</p>
+                    <p class="text-muted small mb-0">This cannot be undone.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">No, Cancel</button>
+                    <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+                        <i class="bi bi-trash me-1"></i> Yes, Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="adminToast" class="toast align-items-center border-0" role="alert">
+            <div class="d-flex">
+                <div class="toast-body" id="adminToastMsg"></div>
+                <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html>
